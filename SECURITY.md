@@ -37,7 +37,7 @@ The original maintainers are not responsible for changes, modifications, or secu
 The subsequent report categories are in scope for this repository:
 - Credential handling and exposure in logs or memory
 - Command injection via router IP address or model arguments
-- Path traversal in log file or screenshot paths
+- Path traversal in log file or crash artifact paths
 - WebDriver/browser automation security issues
 - Dependency vulnerabilities in NuGet packages
 

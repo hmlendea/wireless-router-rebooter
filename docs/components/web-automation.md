@@ -111,7 +111,7 @@ public sealed class CompalCH7465VF(
 1. `Program.Main` → `WebDriverInitialiser.InitialiseAvailableWebDriver()`
 2. Single `IWebDriver` instance shared for entire application lifetime
 3. `webDriver.Quit()` called in `finally` block in `Program.Run()`
-4. Crash screenshot captured via `((ITakesScreenshot)webDriver).GetScreenshot()` if enabled
+4. Crash screenshot captured via `((ITakesScreenshot)webDriver).GetScreenshot()` and page source via `webDriver.PageSource` if enabled
 
 ## Dependencies
 

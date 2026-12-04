@@ -21,6 +21,20 @@ namespace WirelessRouterRebooter.UnitTests.Configuration
         }
 
         [Test]
+        public void CrashPageFileName_DefaultIsNull()
+        {
+            var settings = new DebugSettings();
+            Assert.That(settings.CrashPageFileName, Is.Null);
+        }
+
+        [Test]
+        public void CrashPageFileName_CanBeSetAndRetrieved()
+        {
+            var settings = new DebugSettings { CrashPageFileName = "crash.html" };
+            Assert.That(settings.CrashPageFileName, Is.EqualTo("crash.html"));
+        }
+
+        [Test]
         public void IsDebugMode_DefaultIsFalse()
         {
             var settings = new DebugSettings();
@@ -60,6 +74,34 @@ namespace WirelessRouterRebooter.UnitTests.Configuration
         {
             var settings = new DebugSettings { CrashScreenshotFileName = "crash.png" };
             Assert.That(settings.IsCrashScreenshotEnabled, Is.True);
+        }
+
+        [Test]
+        public void IsCrashPageEnabled_ReturnsFalse_WhenFileNameIsNull()
+        {
+            var settings = new DebugSettings { CrashPageFileName = null };
+            Assert.That(settings.IsCrashPageEnabled, Is.False);
+        }
+
+        [Test]
+        public void IsCrashPageEnabled_ReturnsFalse_WhenFileNameIsEmpty()
+        {
+            var settings = new DebugSettings { CrashPageFileName = "" };
+            Assert.That(settings.IsCrashPageEnabled, Is.False);
+        }
+
+        [Test]
+        public void IsCrashPageEnabled_ReturnsFalse_WhenFileNameIsWhitespace()
+        {
+            var settings = new DebugSettings { CrashPageFileName = "   " };
+            Assert.That(settings.IsCrashPageEnabled, Is.False);
+        }
+
+        [Test]
+        public void IsCrashPageEnabled_ReturnsTrue_WhenFileNameIsSet()
+        {
+            var settings = new DebugSettings { CrashPageFileName = "crash.html" };
+            Assert.That(settings.IsCrashPageEnabled, Is.True);
         }
     }
 }

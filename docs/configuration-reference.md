@@ -11,6 +11,7 @@ Complete `appsettings.json` schema with all supported options.
   },
   "debugSettings": {
     "crashScreenshotFileName": "crash.png",
+    "crashPageFileName": "crash.html",
     "isDebugMode": false
   },
   "nuciLoggerSettings": {
@@ -54,11 +55,13 @@ Complete `appsettings.json` schema with all supported options.
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `crashScreenshotFileName` | `string` | `null` | Filename for crash screenshot. Saved to same directory as log file. Empty = disabled. |
+| `crashPageFileName` | `string` | `null` | Filename for crash page source dump. Saved to same directory as log file. Empty = disabled. |
 | `isDebugMode` | `boolean` | `false` | Controls WebDriver initialisation mode. `true` = visible browser for debugging. `false` = headless/optimised. |
 
-### Computed Property (Not in JSON)
+### Computed Properties (Not in JSON)
 ```csharp
 public bool IsCrashScreenshotEnabled => !string.IsNullOrWhiteSpace(CrashScreenshotFileName);
+public bool IsCrashPageEnabled => !string.IsNullOrWhiteSpace(CrashPageFileName);
 ```
 
 ### Examples
@@ -74,6 +77,7 @@ public bool IsCrashScreenshotEnabled => !string.IsNullOrWhiteSpace(CrashScreensh
 ```json
 "debugSettings": {
   "crashScreenshotFileName": "crash.png",
+  "crashPageFileName": "crash.html",
   "isDebugMode": true
 }
 ```
@@ -82,15 +86,16 @@ public bool IsCrashScreenshotEnabled => !string.IsNullOrWhiteSpace(CrashScreensh
 ```json
 "debugSettings": {
   "crashScreenshotFileName": "crash.png",
+  "crashPageFileName": "crash.html",
   "isDebugMode": false
 }
 ```
 
 ### Notes
-- `crashScreenshotFileName` is relative to log file directory (`Path.GetDirectoryName(logFilePath)`)
+- `crashScreenshotFileName` and `crashPageFileName` are relative to log file directory (`Path.GetDirectoryName(logFilePath)`)
 - `isDebugMode` passed directly to `WebDriverInitialiser.InitialiseAvailableWebDriver()`
 - When `isDebugMode=true`, browser window visible — useful for selector debugging
-- Crash screenshot captured on any unhandled exception in `Program.Run()`
+- Crash screenshot and page source dump captured on any unhandled exception in `Program.Run()`
 
 ---
 
@@ -168,6 +173,7 @@ Configuration supports environment variables via `ConfigurationBuilder` (not exp
 |---------|---------------------|
 | `botSettings:pageLoadTimeout` | `BOTSETTINGS__PAGELOADTIMEOUT` |
 | `debugSettings:crashScreenshotFileName` | `DEBUGSETTINGS__CRASHSCREENSHOTFILENAME` |
+| `debugSettings:crashPageFileName` | `DEBUGSETTINGS__CRASHPAGEFILENAME` |
 | `debugSettings:isDebugMode` | `DEBUGSETTINGS__ISDEBUGMODE` |
 | `nuciLoggerSettings:logFilePath` | `NUCILOGGERSETTINGS__LOGFILEPATH` |
 | `nuciLoggerSettings:minimumLevel` | `NUCILOGGERSETTINGS__MINIMUMLEVEL` |
@@ -212,12 +218,19 @@ if (PageLoadTimeout < 0) PageLoadTimeout = 0;
 
 ### DebugSettings
 ```csharp
-// Validate crash screenshot filename
+// Validate crash artifact filenames
 if (!string.IsNullOrWhiteSpace(CrashScreenshotFileName))
 {
     var invalidChars = Path.GetInvalidFileNameChars();
     if (CrashScreenshotFileName.IndexOfAny(invalidChars) >= 0)
         throw new ArgumentException("Invalid crash screenshot filename");
+}
+
+if (!string.IsNullOrWhiteSpace(CrashPageFileName))
+{
+    var invalidChars = Path.GetInvalidFileNameChars();
+    if (CrashPageFileName.IndexOfAny(invalidChars) >= 0)
+        throw new ArgumentException("Invalid crash page filename");
 }
 ```
 
@@ -254,6 +267,7 @@ All settings optional — application runs with defaults.
   },
   "debugSettings": {
     "crashScreenshotFileName": "crash.png",
+    "crashPageFileName": "crash.html",
     "isDebugMode": false
   },
   "nuciLoggerSettings": {
