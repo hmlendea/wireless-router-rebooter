@@ -108,9 +108,9 @@ public sealed class CompalCH7465VF(
 
 ## Browser Lifecycle
 
-1. `Program.Main` → `WebDriverInitialiser.InitialiseAvailableWebDriver()`
+1. `Program.Main` → `WebDriverInitialiser.InitialiseAvailableWebDriver(debugSettings.IsDebugMode, 300)`
 2. Single `IWebDriver` instance shared for entire application lifetime
-3. `webDriver.Quit()` called in `finally` block in `Program.Run()`
+3. `QuitWebDriver()` called in the `finally` block in `Program.Main`, so it also runs when driver initialisation or the bot run fails
 4. Crash screenshot captured via `((ITakesScreenshot)webDriver).GetScreenshot()` and page source via `webDriver.PageSource` if enabled
 
 ## Dependencies

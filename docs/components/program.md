@@ -17,16 +17,20 @@ Main(args)
 ├── ParseArguments(args) → ArgumentsCollection
 ├── RetrieveAccessInfo() → RouterAccessInfo
 ├── ParseDeviceArgument() → deviceKey (validated)
-├── WebDriverInitialiser.InitialiseAvailableWebDriver(debugSettings.IsDebugMode) → IWebDriver
-├── Build DI container (ServiceCollection)
-├── Resolve ILogger, log StartUp
-├── Run(serviceProvider, accessInfo)
-│   ├── Resolve IBotService
-│   ├── botService.Run(accessInfo)
-│   │   ├── LogIn(accessInfo)
-│   │   └── Reboot()
-│   └── Catch exceptions → log Fatal, SaveCrashScreenshot(), SaveCrashPage()
-└── webDriver.Quit() (finally)
+├── try
+│   ├── WebDriverInitialiser.InitialiseAvailableWebDriver(debugSettings.IsDebugMode, DriverTimeoutSeconds) → IWebDriver
+│   ├── BuildServiceProvider(accessInfo, deviceKey) → IServiceProvider
+│   ├── Resolve ILogger, log StartUp
+│   └── Run(serviceProvider, accessInfo)
+│       ├── Resolve IBotService
+│       └── botService.Run(accessInfo)
+│           ├── LogIn(accessInfo)
+│           └── Reboot()
+├── catch(Exception) → Environment.ExitCode = 1, HandleFailure(exception)
+│   ├── LogFatal(exception) (or AggregateException inner exceptions)
+│   ├── SaveCrashScreenshot()
+│   └── SaveCrashPage()
+└── finally → QuitWebDriver()
 ```
 
 ## Key Methods
@@ -38,9 +42,16 @@ Main(args)
 | `ParseArguments(string[])` | Uses `NuciCLI.Arguments.ArgumentParser`; defines 4 args with defaults |
 | `ParseDeviceArgument(ArgumentsCollection)` | Validates router key against `ch7465vf`, `f660`, `tl-mr105` |
 | `RetrieveAccessInfo(ArgumentsCollection)` | Maps CLI args → `RouterAccessInfo` |
-| `Run(IServiceProvider, RouterAccessInfo)` | Executes bot service, handles exceptions, saves crash artifacts |
+| `BuildServiceProvider(RouterAccessInfo, string)` | Builds the DI container with settings, access info, keyed router processors |
+| `Run(IServiceProvider, RouterAccessInfo)` | Executes bot service |
+| `HandleFailure(Exception)` | Logs fatal exception(s), then attempts crash artifacts |
+| `LogFatal(Exception)` | Logs through `ILogger`, or writes to `Console.Error` when the logger is unavailable |
+| `TryRunCrashAction(Action)` | Runs a crash artifact action without masking the original failure |
+| `QuitWebDriver()` | Quits the WebDriver, suppressing shutdown exceptions |
 | `SaveCrashScreenshot()` | If `DebugSettings.IsCrashScreenshotEnabled`, saves WebDriver screenshot to log directory |
 | `SaveCrashPage()` | If `DebugSettings.IsCrashPageEnabled`, saves WebDriver page source to log directory |
+
+`DriverTimeoutSeconds` (300) is passed to `InitialiseAvailableWebDriver` as the command and page-load timeout. Headless browsers on constrained hardware can take tens of seconds to present a WebDriver session, so the timeout must not be tight.
 
 ## DI Registrations
 
@@ -76,12 +87,15 @@ new ServiceCollection()
 
 ## Error Handling
 
-- `ArgumentException` for invalid router key (thrown during `ParseDeviceArgument`)
-- `AggregateException` inner exceptions logged individually
+- `ArgumentException` for invalid router key (thrown during `ParseDeviceArgument`, before the `try` block, so it propagates as a process failure)
+- `AggregateException` inner exceptions logged individually via `LogFatal`
 - All other exceptions logged as `Fatal` with `OperationStatus.Failure`
+- WebDriver initialisation failures are caught as well, so a driver that cannot start no longer leaves browser processes behind
+- `Environment.ExitCode` is set to `1` on failure, so the process reports a non-zero exit code
 - Crash screenshot saved when `DebugSettings.IsCrashScreenshotEnabled`
 - Crash page source dump saved when `DebugSettings.IsCrashPageEnabled`
-- `webDriver.Quit()` always called in `finally` block
+- Crash artifacts are best-effort; their own exceptions are written to `Console.Error` and do not hide the original failure
+- `QuitWebDriver()` is always called in the `finally` block, including when initialisation fails
 
 ## Dependencies
 

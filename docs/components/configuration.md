@@ -39,7 +39,7 @@ public sealed class DebugSettings
 |----------|------|---------|---------|
 | `CrashScreenshotFileName` | `string` | `null` | Filename for crash screenshot (e.g., `crash.png`). Relative to log file directory. |
 | `CrashPageFileName` | `string` | `null` | Filename for crash page source dump (e.g., `crash.html`). Relative to log file directory. |
-| `IsDebugMode` | `bool` | `false` | Passed to `WebDriverInitialiser.InitialiseAvailableWebDriver()`; affects browser launch mode |
+| `IsDebugMode` | `bool` | `false` | Passed to `WebDriverInitialiser.InitialiseAvailableWebDriver()` with a 300-second timeout; affects browser launch mode |
 | `IsCrashScreenshotEnabled` | `bool` (computed) | `false` | `true` when `CrashScreenshotFileName` is non-empty |
 | `IsCrashPageEnabled` | `bool` (computed) | `false` | `true` when `CrashPageFileName` is non-empty |
 
