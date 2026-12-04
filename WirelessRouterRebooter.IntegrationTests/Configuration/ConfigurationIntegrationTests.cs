@@ -19,7 +19,7 @@ namespace WirelessRouterRebooter.IntegrationTests.Configuration
         {
             using MemoryStream stream = new();
             using StreamWriter writer = new(stream, leaveOpen: true);
-            writer.Write("{\"botSettings\":{\"pageLoadTimeout\":96},\"debugSettings\":{\"crashScreenshotFileName\":\"crash.png\",\"isDebugMode\":true},\"nuciLoggerSettings\":{\"logFilePath\":\"./logfile.log\",\"minimumLevel\":\"Info\",\"isFileOutputEnabled\":true}}");
+            writer.Write("{\"botSettings\":{\"pageLoadTimeout\":96},\"debugSettings\":{\"crashScreenshotFileName\":\"crash.png\",\"crashPageFileName\":\"crash.html\",\"isDebugMode\":true},\"nuciLoggerSettings\":{\"logFilePath\":\"./logfile.log\",\"minimumLevel\":\"Info\",\"isFileOutputEnabled\":true}}");
             writer.Flush();
             stream.Position = 0;
 
@@ -37,6 +37,8 @@ namespace WirelessRouterRebooter.IntegrationTests.Configuration
             Assert.That(debugSettings.IsDebugMode, Is.True);
             Assert.That(debugSettings.IsCrashScreenshotEnabled, Is.True);
             Assert.That(debugSettings.CrashScreenshotFileName, Is.EqualTo("crash.png"));
+            Assert.That(debugSettings.IsCrashPageEnabled, Is.True);
+            Assert.That(debugSettings.CrashPageFileName, Is.EqualTo("crash.html"));
             Assert.That(loggerSettings.LogFilePath, Is.EqualTo("./logfile.log"));
             Assert.That(loggerSettings.IsFileOutputEnabled, Is.True);
         }
@@ -56,6 +58,7 @@ namespace WirelessRouterRebooter.IntegrationTests.Configuration
             Assert.That(botSettings.PageLoadTimeout, Is.EqualTo(0));
             Assert.That(debugSettings.IsDebugMode, Is.False);
             Assert.That(debugSettings.IsCrashScreenshotEnabled, Is.False);
+            Assert.That(debugSettings.IsCrashPageEnabled, Is.False);
         }
     }
 }

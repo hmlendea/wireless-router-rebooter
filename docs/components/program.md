@@ -25,7 +25,7 @@ Main(args)
 │   ├── botService.Run(accessInfo)
 │   │   ├── LogIn(accessInfo)
 │   │   └── Reboot()
-│   └── Catch exceptions → log Fatal, SaveCrashScreenshot()
+│   └── Catch exceptions → log Fatal, SaveCrashScreenshot(), SaveCrashPage()
 └── webDriver.Quit() (finally)
 ```
 
@@ -38,8 +38,9 @@ Main(args)
 | `ParseArguments(string[])` | Uses `NuciCLI.Arguments.ArgumentParser`; defines 4 args with defaults |
 | `ParseDeviceArgument(ArgumentsCollection)` | Validates router key against `ch7465vf`, `f660`, `tl-mr105` |
 | `RetrieveAccessInfo(ArgumentsCollection)` | Maps CLI args → `RouterAccessInfo` |
-| `Run(IServiceProvider, RouterAccessInfo)` | Executes bot service, handles exceptions, saves crash screenshot |
+| `Run(IServiceProvider, RouterAccessInfo)` | Executes bot service, handles exceptions, saves crash artifacts |
 | `SaveCrashScreenshot()` | If `DebugSettings.IsCrashScreenshotEnabled`, saves WebDriver screenshot to log directory |
+| `SaveCrashPage()` | If `DebugSettings.IsCrashPageEnabled`, saves WebDriver page source to log directory |
 
 ## DI Registrations
 
@@ -79,6 +80,7 @@ new ServiceCollection()
 - `AggregateException` inner exceptions logged individually
 - All other exceptions logged as `Fatal` with `OperationStatus.Failure`
 - Crash screenshot saved when `DebugSettings.IsCrashScreenshotEnabled`
+- Crash page source dump saved when `DebugSettings.IsCrashPageEnabled`
 - `webDriver.Quit()` always called in `finally` block
 
 ## Dependencies

@@ -195,3 +195,4 @@ namespace WirelessRouterRebooter.Service.Processors
 | Login hangs | Wrong selector / no wait | Use `WaitForElementToBeVisible` |
 | Reboot doesn't trigger | Wrong navigation / missing confirm | Verify URL, check for alert dialog |
 | Crash screenshot not saved | `CrashScreenshotFileName` empty | Set in `appsettings.json` |
+| Crash page not saved | `CrashPageFileName` empty | Set in `appsettings.json` |

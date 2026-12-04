@@ -109,12 +109,13 @@ Example log entry:
 [2026-10-05 10:31:00.012] DEBUG [Reboot:Success] IpAddress=192.168.0.1 BrandName=Compal ModelName=CH7465VF
 ```
 
-## Crash Screenshot Integration
+## Crash Artifact Integration
 
 When exception occurs in `Program.Run`:
 1. `logger.Fatal(Operation.Unknown, OperationStatus.Failure, exception)`
 2. `SaveCrashScreenshot()` called if `DebugSettings.IsCrashScreenshotEnabled`
-3. Screenshot saved to same directory as log file with `CrashScreenshotFileName`
+3. `SaveCrashPage()` called if `DebugSettings.IsCrashPageEnabled`
+4. Both artifacts saved to same directory as log file with `CrashScreenshotFileName` / `CrashPageFileName`
 
 ## Extending Logging
 

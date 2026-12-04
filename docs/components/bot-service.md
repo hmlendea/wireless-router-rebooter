@@ -119,7 +119,7 @@ void Reboot()
   1. Logged at `Error` level with `OperationStatus.Failure`
   2. Re-thrown to caller (`Program.Run`)
 - No retry logic — fails fast
-- Caller (`Program.Run`) catches, logs `Fatal`, saves crash screenshot, quits WebDriver
+- Caller (`Program.Run`) catches, logs `Fatal`, saves crash artifacts, quits WebDriver
 
 ## Dependencies
 

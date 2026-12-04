@@ -115,12 +115,14 @@ namespace WirelessRouterRebooter
                 }
 
                 SaveCrashScreenshot();
+                SaveCrashPage();
             }
             catch (Exception ex)
             {
                 logger.Fatal(Operation.Unknown, OperationStatus.Failure, ex);
 
                 SaveCrashScreenshot();
+                SaveCrashPage();
             }
 
             webDriver.Quit();
@@ -137,12 +139,30 @@ namespace WirelessRouterRebooter
                 return;
             }
 
-            string directory = Path.GetDirectoryName(loggingSettings.LogFilePath);
-            string filePath = Path.Combine(directory, debugSettings.CrashScreenshotFileName);
+            string filePath = GetDebugFilePath(debugSettings.CrashScreenshotFileName);
 
             ((ITakesScreenshot)webDriver)
                 .GetScreenshot()
                 .SaveAsFile(filePath);
+        }
+
+        private static void SaveCrashPage()
+        {
+            if (!debugSettings.IsCrashPageEnabled)
+            {
+                return;
+            }
+
+            string filePath = GetDebugFilePath(debugSettings.CrashPageFileName);
+
+            File.WriteAllText(filePath, webDriver.PageSource);
+        }
+
+        private static string GetDebugFilePath(string fileName)
+        {
+            string directory = Path.GetDirectoryName(loggingSettings.LogFilePath);
+
+            return Path.Combine(directory, fileName);
         }
     }
 }

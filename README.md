@@ -33,7 +33,7 @@ A small .NET console utility that logs into a router web interface and triggers 
 - Supports multiple router models through a plugin architecture
 - Configurable via `appsettings.json` and command-line arguments
 - Structured logging with configurable output and levels
-- Optional debug mode with crash screenshot capture
+- Optional debug mode with crash screenshot and page source capture
 
 ## 🚀 Usage
 
@@ -117,8 +117,9 @@ The subsequent settings are recognised:
 | Section | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
 | `botSettings` | `pageLoadTimeout` | `int` | `90` | No | Page load timeout in seconds (reserved for future use) |
-| `debugSettings` | `isDebugMode` | `bool` | `false` | No | Enables WebDriver debug mode and crash screenshot capture |
+| `debugSettings` | `isDebugMode` | `bool` | `false` | No | Enables WebDriver debug mode and crash artifact capture |
 | `debugSettings` | `crashScreenshotFileName` | `string` | `crash.png` | No | File name for crash screenshot when debug mode is enabled |
+| `debugSettings` | `crashPageFileName` | `string` | `crash.html` | No | File name for crash page source dump when debug mode is enabled |
 | `nuciLoggerSettings` | `logFilePath` | `string` | `./logfile.log` | No | Path to log file |
 | `nuciLoggerSettings` | `minimumLevel` | `string` | `Info` | No | Minimum log level (Trace, Debug, Info, Warning, Error, Critical) |
 | `nuciLoggerSettings` | `isFileOutputEnabled` | `bool` | `true` | No | Enables file output for logs |
@@ -132,6 +133,7 @@ Example `appsettings.json`:
 	},
 	"debugSettings": {
 		"crashScreenshotFileName": "crash.png",
+		"crashPageFileName": "crash.html",
 		"isDebugMode": false
 	},
 	"nuciLoggerSettings": {

@@ -27,17 +27,21 @@ public sealed class BotSettings
 public sealed class DebugSettings
 {
     public string CrashScreenshotFileName { get; set; }
+    public string CrashPageFileName { get; set; }
     public bool IsDebugMode { get; set; }
 
     public bool IsCrashScreenshotEnabled => !string.IsNullOrWhiteSpace(CrashScreenshotFileName);
+    public bool IsCrashPageEnabled => !string.IsNullOrWhiteSpace(CrashPageFileName);
 }
 ```
 
 | Property | Type | Default | Purpose |
 |----------|------|---------|---------|
 | `CrashScreenshotFileName` | `string` | `null` | Filename for crash screenshot (e.g., `crash.png`). Relative to log file directory. |
+| `CrashPageFileName` | `string` | `null` | Filename for crash page source dump (e.g., `crash.html`). Relative to log file directory. |
 | `IsDebugMode` | `bool` | `false` | Passed to `WebDriverInitialiser.InitialiseAvailableWebDriver()`; affects browser launch mode |
 | `IsCrashScreenshotEnabled` | `bool` (computed) | `false` | `true` when `CrashScreenshotFileName` is non-empty |
+| `IsCrashPageEnabled` | `bool` (computed) | `false` | `true` when `CrashPageFileName` is non-empty |
 
 **JSON Section:** `debugSettings`
 
@@ -69,6 +73,7 @@ public class NuciLoggerSettings
   },
   "debugSettings": {
     "crashScreenshotFileName": "crash.png",
+    "crashPageFileName": "crash.html",
     "isDebugMode": false
   },
   "nuciLoggerSettings": {
@@ -104,6 +109,7 @@ config.Bind(nameof(NuciLoggerSettings), loggingSettings);
 | `BotSettings.PageLoadTimeout` | None (reserved) | Future: page load timeout for WebProcessor |
 | `DebugSettings.IsDebugMode` | `Program.Main` → `WebDriverInitialiser` | Browser debug vs headless mode |
 | `DebugSettings.CrashScreenshotFileName` | `Program.SaveCrashScreenshot()` | Screenshot filename on crash |
+| `DebugSettings.CrashPageFileName` | `Program.SaveCrashPage()` | Page source dump filename on crash |
 | `NuciLoggerSettings.*` | `NuciLogger` (via DI) | Logging behaviour |
 
 ## Validation

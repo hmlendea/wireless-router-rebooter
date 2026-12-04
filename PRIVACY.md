@@ -37,7 +37,7 @@ The application does not send telemetry, crash reports, update checks, or any ot
 ### Data Generated or Collected by the Application
 
 - Application log entries written to the configured log file (default: `./logfile.log`) including startup, operation status, and errors
-- Optional crash screenshot saved to the configured file name (default: `crash.png`) when debug mode is enabled and a failure occurs
+- Optional crash screenshot and page source dump saved to the configured file names (defaults: `crash.png`, `crash.html`) when debug mode is enabled and a failure occurs
 
 ### Data Received from Integrations
 
@@ -49,12 +49,12 @@ The application processes the data described above for these verified functions:
 - Router authentication — Router login credentials (username, password)
 - Router navigation and reboot trigger — Router IP address, router model
 - Operational logging — Log entries (timestamps, operation status, error messages)
-- Debug capture — Crash screenshot (when enabled)
+- Debug capture — Crash screenshot and page source dump (when enabled)
 
 ## 🗄️ Storage, Retention, and Deletion
 
 - **Log file**: Stored locally at the path configured in `nuciLoggerSettings.logFilePath` (default: `./logfile.log`). The operator controls retention and deletion.
-- **Crash screenshot**: Stored locally at the path configured in `debugSettings.crashScreenshotFileName` (default: `crash.png`) when `debugSettings.isDebugMode` is true. The operator controls retention and deletion.
+- **Crash artifacts**: Stored locally at the paths configured in `debugSettings.crashScreenshotFileName` (default: `crash.png`) and `debugSettings.crashPageFileName` (default: `crash.html`) when `debugSettings.isDebugMode` is true. The operator controls retention and deletion.
 - **Credentials in memory**: Router credentials are held in memory only during the application run and are not persisted to disk by the application.
 - The project maintainers do not control storage, deletion, or backups for any self-hosted instance.
 
@@ -70,9 +70,9 @@ The application has no built-in external data transfer. All network communicatio
 
 - Credentials are passed as command-line arguments and held in memory only for the duration of the application run.
 - No credentials are written to log files or persisted to disk by the application.
-- The operator is responsible for securing the execution environment, protecting the log file and any crash screenshots, managing network exposure to the router admin panel, and applying updates to the application and its dependencies.
+- The operator is responsible for securing the execution environment, protecting the log file and any crash artifacts, managing network exposure to the router admin panel, and applying updates to the application and its dependencies.
 - The application uses Selenium/WebDriver for browser automation; the operator controls the WebDriver configuration and browser profile.
-- No encryption at rest is applied to log files or screenshots by the application; the operator should apply filesystem-level protections as appropriate.
+- No encryption at rest is applied to log files or crash artifacts by the application; the operator should apply filesystem-level protections as appropriate.
 
 ## 🔄 Document Changes
 

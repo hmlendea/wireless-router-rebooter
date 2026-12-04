@@ -60,7 +60,7 @@ graph TD
 
 3. **Shutdown**
    - `webDriver.Quit()` in `finally` block
-   - Optional crash screenshot on exception
+   - Optional crash screenshot and page source dump on exception
 
 ## Key Abstractions
 
@@ -85,7 +85,7 @@ Base class `RouterProcessor` handles IP resolution (CLI override vs default).
 | Section | Class | Purpose |
 |---------|-------|---------|
 | `botSettings` | `BotSettings` | `PageLoadTimeout` (reserved) |
-| `debugSettings` | `DebugSettings` | `IsDebugMode`, `CrashScreenshotFileName` |
+| `debugSettings` | `DebugSettings` | `IsDebugMode`, `CrashScreenshotFileName`, `CrashPageFileName` |
 | `nuciLoggerSettings` | `NuciLoggerSettings` | Log file path, level, file output toggle |
 
 ## Dependencies
@@ -149,7 +149,7 @@ sequenceDiagram
 | Configuration | Optional `appsettings.json`; defaults used if missing |
 | WebDriver Init | Exception propagates; logged as Fatal |
 | Login/Reboot | Try/catch in `BotService`; logs Error with context; rethrows |
-| Unhandled | `Program.Run` catches all; logs Fatal; saves crash screenshot if enabled |
+| Unhandled | `Program.Run` catches all; logs Fatal; saves crash artifacts if enabled |
 | Shutdown | `webDriver.Quit()` in `finally` block always executes |
 
 ## Logging Context Keys
@@ -175,7 +175,7 @@ All log entries include structured context via `MyLogInfoKey`:
 
 - **Headless mode** (default): Runs in CI/CD, servers without display
 - **Debug mode** (`IsDebugMode=true`): Visible browser for selector development
-- **Crash screenshots**: Enabled via `CrashScreenshotFileName`; saved to log directory
+- **Crash artifacts**: Enabled via `CrashScreenshotFileName` and `CrashPageFileName`; saved to log directory
 - **Log file**: Configured via `nuciLoggerSettings.logFilePath`; rotation not implemented
 - **Network**: Requires HTTP access to router admin panel (no HTTPS support currently)
 1. Create `NewRouterProcessor : RouterProcessor` in `Service/Processors`
@@ -188,4 +188,5 @@ All log entries include structured context via `MyLogInfoKey`:
 - Exceptions in `LogIn`/`Reboot` are logged with `OperationStatus.Failure` then rethrown
 - `AggregateException` inner exceptions logged individually
 - Crash screenshot saved when `DebugSettings.IsCrashScreenshotEnabled`
+- Crash page source dump saved when `DebugSettings.IsCrashPageEnabled`
 - WebDriver always quit in `finally`
