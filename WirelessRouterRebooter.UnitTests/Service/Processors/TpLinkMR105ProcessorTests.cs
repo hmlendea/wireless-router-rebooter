@@ -117,24 +117,44 @@ namespace WirelessRouterRebooter.UnitTests.Service.Processors
         }
 
         [Test]
-        public void Reboot_ClicksConfirmButton()
+        public void Reboot_ClicksConfirmButton_WhenTheConfirmDialogIsVisible()
         {
+            _webProcessorMock.Setup(w => w.IsElementVisible(It.IsAny<string>())).Returns(true);
             _processor.Reboot();
-            _webProcessorMock.Verify(w => w.Click(Select.ByXPath("//*[@id='alert-container']/div/div[@class='position-center-left']/div/div[@class='msg-btn-container']/div/div[2]/button")), Times.Once);
+            _webProcessorMock.Verify(w => w.Click(Select.ByXPath("(//*[@id='alert-container']//button[not(@disabled)])[last()]")), Times.Once);
+            _webProcessorMock.Verify(w => w.AcceptAlert(), Times.Never);
+        }
+
+        [Test]
+        public void Reboot_AcceptsTheAlert_WhenTheConfirmDialogIsNotVisible()
+        {
+            _webProcessorMock.Setup(w => w.IsElementVisible(It.IsAny<string>())).Returns(false);
+            _processor.Reboot();
+            _webProcessorMock.Verify(w => w.AcceptAlert(), Times.Once);
+            _webProcessorMock.Verify(w => w.Click(It.Is<string>(s => s.Contains("alert-container"))), Times.Never);
         }
 
         [Test]
         public void Reboot_Waits5Seconds()
         {
             _processor.Reboot();
-            _webProcessorMock.Verify(w => w.Wait(TimeSpan.FromSeconds(5)), Times.Once);
+            _webProcessorMock.Verify(w => w.Wait(TimeSpan.FromSeconds(5)), Times.Exactly(2));
         }
 
         [Test]
-        public void Reboot_TotalClickCalls_2()
+        public void Reboot_TotalClickCalls_2_WhenTheConfirmDialogIsVisible()
         {
+            _webProcessorMock.Setup(w => w.IsElementVisible(It.IsAny<string>())).Returns(true);
             _processor.Reboot();
             _webProcessorMock.Verify(w => w.Click(It.IsAny<string>()), Times.Exactly(2));
+        }
+
+        [Test]
+        public void Reboot_TotalClickCalls_1_WhenTheConfirmDialogIsNotVisible()
+        {
+            _webProcessorMock.Setup(w => w.IsElementVisible(It.IsAny<string>())).Returns(false);
+            _processor.Reboot();
+            _webProcessorMock.Verify(w => w.Click(It.IsAny<string>()), Times.Once);
         }
     }
 }
