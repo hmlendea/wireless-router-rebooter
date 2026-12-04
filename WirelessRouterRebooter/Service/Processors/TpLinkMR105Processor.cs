@@ -35,7 +35,21 @@ namespace WirelessRouterRebooter.Service.Processors
         public override void Reboot()
         {
             webProcessor.Click(Select.ByXPath("//*[@id='topReboot']/span[@class='icon']"));
-            webProcessor.Click(Select.ByXPath("//*[@id='alert-container']/div/div[@class='position-center-left']/div/div[@class='msg-btn-container']/div/div[2]/button"));
+
+            // The firmware confirms the reboot through an in-page dialog or through a native prompt, which no XPath can reach.
+            webProcessor.Wait(TimeSpan.FromSeconds(5));
+
+            string confirmButtonXpath = Select.ByXPath("(//*[@id='alert-container']//button[not(@disabled)])[last()]");
+
+            if (webProcessor.IsElementVisible(confirmButtonXpath))
+            {
+                webProcessor.Click(confirmButtonXpath);
+            }
+            else
+            {
+                webProcessor.AcceptAlert();
+            }
+
             webProcessor.Wait(TimeSpan.FromSeconds(5));
         }
     }

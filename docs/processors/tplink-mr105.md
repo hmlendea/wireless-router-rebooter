@@ -78,7 +78,19 @@ The router may show a confirmation dialog after login. The code:
 public override void Reboot()
 {
     webProcessor.Click(Select.ByXPath("//*[@id='topReboot']/span[@class='icon']"));
-    webProcessor.Click(Select.ByXPath("//*[@id='alert-container']/div/div[@class='position-center-left']/div/div[@class='msg-btn-container']/div/div[2]/button"));
+    webProcessor.Wait(TimeSpan.FromSeconds(5));
+
+    string confirmButtonXpath = Select.ByXPath("(//*[@id='alert-container']//button[not(@disabled)])[last()]");
+
+    if (webProcessor.IsElementVisible(confirmButtonXpath))
+    {
+        webProcessor.Click(confirmButtonXpath);
+    }
+    else
+    {
+        webProcessor.AcceptAlert();
+    }
+
     webProcessor.Wait(TimeSpan.FromSeconds(5));
 }
 ```
@@ -88,15 +100,16 @@ public override void Reboot()
 | Step | Action | Selector | Details |
 |------|--------|----------|---------|
 | 1 | Click reboot icon | `ByXPath("//*[@id='topReboot']/span[@class='icon']")` | Top menu reboot icon |
-| 2 | Confirm reboot | `ByXPath(...same as login confirm...)` | Confirmation dialog button |
-| 3 | Wait | `Wait(5s)` | Wait for reboot to initiate |
+| 2 | Wait for confirmation | `Wait(5s)` | Allows the firmware dialog or native prompt to appear |
+| 3 | Confirm reboot | `ByXPath("(//*[@id='alert-container']//button[not(@disabled)])[last()]")` or `AcceptAlert()` | Handles the in-page dialog and native browser prompt variants |
+| 4 | Wait | `Wait(5s)` | Wait for reboot to initiate |
 
 ### Selectors
 
 | Element | Selector Type | Value |
 |---------|---------------|-------|
 | Reboot icon | `ByXPath` | `//*[@id='topReboot']/span[@class='icon']` |
-| Confirm button | `ByXPath` | `//*[@id='alert-container']/div/div[@class='position-center-left']/div/div[@class='msg-btn-container']/div/div[2]/button` |
+| Confirm button | `ByXPath` or native alert | `(//*[@id='alert-container']//button[not(@disabled)])[last()]` or `AcceptAlert()` |
 
 ## Timing Summary
 
@@ -105,7 +118,7 @@ public override void Reboot()
 | Initial page load | Implicit (GoToUrl) |
 | Post-login | `WaitForAnyElementToBeVisible` (dynamic) |
 | Confirm dialog | `WaitForAllElementsToBeVisible` (dynamic) |
-| Reboot confirmation | Fixed `Wait(5s)` |
+| Reboot confirmation | Fixed `Wait(5s)`, then the in-page dialog or the native alert |
 
 ## Key Differences from Compal
 
@@ -121,9 +134,10 @@ public override void Reboot()
 1. **Password-only login** — No username field on login page
 2. **Dynamic waits** — Better than fixed delays but depends on element IDs
 3. **XPath-heavy** — Reboot and confirm use brittle XPath expressions
-4. **Confirm dialog reuse** — Same XPath for login confirm and reboot confirm
-5. **LTE panel as success marker** — Assumes `lte_panel` ID indicates logged-in state
-6. **No HTTPS** — HTTP only
+4. **Confirmation variants** — The reboot is confirmed through an in-page dialog or a native browser prompt, so the reboot selector does not reuse the login confirm selector
+5. **No dialog detected** — Accepting the native alert fails when the firmware shows neither confirmation
+6. **LTE panel as success marker** — Assumes `lte_panel` ID indicates logged-in state
+7. **No HTTPS** — HTTP only
 
 ## Testing Notes
 
