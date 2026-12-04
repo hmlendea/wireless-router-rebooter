@@ -59,7 +59,7 @@ graph TD
    - Log each step with structured `LogInfo` keys
 
 3. **Shutdown**
-   - `webDriver.Quit()` in `finally` block
+   - `QuitWebDriver()` in `finally` block, including startup failures
    - Optional crash screenshot and page source dump on exception
 
 ## Key Abstractions
@@ -120,7 +120,7 @@ sequenceDiagram
 
     User->>Program: dotnet run -- --username X --password Y --router ch7465vf
     Program->>Program: Load config, parse args
-    Program->>WebDriverInitialiser: InitialiseAvailableWebDriver()
+    Program->>WebDriverInitialiser: InitialiseAvailableWebDriver(debugMode, 300s)
     WebDriverInitialiser-->>Program: IWebDriver
     Program->>DI Container: Register services + keyed processors
     Program->>BotService: Run(accessInfo)
@@ -149,8 +149,8 @@ sequenceDiagram
 | Configuration | Optional `appsettings.json`; defaults used if missing |
 | WebDriver Init | Exception propagates; logged as Fatal |
 | Login/Reboot | Try/catch in `BotService`; logs Error with context; rethrows |
-| Unhandled | `Program.Run` catches all; logs Fatal; saves crash artifacts if enabled |
-| Shutdown | `webDriver.Quit()` in `finally` block always executes |
+| Failure | `Program.Main` catches failures; logs Fatal; saves crash artifacts if enabled; exits non-zero |
+| Shutdown | `QuitWebDriver()` in `finally` always executes, including startup failures |
 
 ## Logging Context Keys
 

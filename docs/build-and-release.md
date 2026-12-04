@@ -252,6 +252,8 @@ dotnet publish -c Release -r linux-x64 --self-contained false
 - Ensure browser (Chrome/Firefox) installed
 - `debugSettings.isDebugMode: true` for visible browser
 - Check Selenium version compatibility
+- Session creation can take tens of seconds on constrained hardware; the driver timeout is 300 seconds
+- If the run fails, the process now quits its WebDriver and exits non-zero, so check the process exit code and the log rather than assuming the browser is still starting
 
 ### Release Workflow Fails
 - Verify the `hmlendea/dotnet-release-scripts` repository is accessible

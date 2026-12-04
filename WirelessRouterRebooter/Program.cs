@@ -22,6 +22,8 @@ namespace WirelessRouterRebooter
 {
     public sealed class Program
     {
+        private static readonly int DriverTimeoutSeconds = 300;
+
         private static BotSettings botSettings;
         private static DebugSettings debugSettings;
         private static NuciLoggerSettings loggingSettings;
@@ -44,28 +46,43 @@ namespace WirelessRouterRebooter
             RouterAccessInfo accessInfo = RetrieveAccessInfo(arguments);
             string deviceKey = ParseDeviceArgument(arguments);
 
-            webDriver = WebDriverInitialiser.InitialiseAvailableWebDriver(debugSettings.IsDebugMode);
+            try
+            {
+                webDriver = WebDriverInitialiser.InitialiseAvailableWebDriver(debugSettings.IsDebugMode, DriverTimeoutSeconds);
 
-            IServiceProvider serviceProvider = new ServiceCollection()
-                .AddSingleton(botSettings)
-                .AddSingleton(debugSettings)
-                .AddSingleton(loggingSettings)
-                .AddSingleton(accessInfo)
-                .AddSingleton<ILogger, NuciLogger>()
-                .AddSingleton(webDriver)
-                .AddTransient<IWebProcessor, SeleniumWebProcessor>()
-                .AddKeyedSingleton<IRouterProcessor, CompalCH7465VF>("ch7465vf")
-                .AddKeyedSingleton<IRouterProcessor, TpLinkMR105Processor>("tl-mr105")
-                .AddKeyedSingleton<IRouterProcessor, ZteF660>("f660")
-                .AddSingleton(sp => sp.GetRequiredKeyedService<IRouterProcessor>(deviceKey))
-                .AddSingleton<IBotService, BotService>()
-                .BuildServiceProvider();
+                IServiceProvider serviceProvider = BuildServiceProvider(accessInfo, deviceKey);
 
-            logger = serviceProvider.GetService<ILogger>();
-            logger.Info(Operation.StartUp, $"Application started");
+                logger = serviceProvider.GetService<ILogger>();
+                logger.Info(Operation.StartUp, $"Application started");
 
-            Run(serviceProvider, accessInfo);
+                Run(serviceProvider, accessInfo);
+            }
+            catch (Exception ex)
+            {
+                Environment.ExitCode = 1;
+
+                HandleFailure(ex);
+            }
+            finally
+            {
+                QuitWebDriver();
+            }
         }
+
+        private static IServiceProvider BuildServiceProvider(RouterAccessInfo accessInfo, string deviceKey) => new ServiceCollection()
+            .AddSingleton(botSettings)
+            .AddSingleton(debugSettings)
+            .AddSingleton(loggingSettings)
+            .AddSingleton(accessInfo)
+            .AddSingleton<ILogger, NuciLogger>()
+            .AddSingleton(webDriver)
+            .AddTransient<IWebProcessor, SeleniumWebProcessor>()
+            .AddKeyedSingleton<IRouterProcessor, CompalCH7465VF>("ch7465vf")
+            .AddKeyedSingleton<IRouterProcessor, TpLinkMR105Processor>("tl-mr105")
+            .AddKeyedSingleton<IRouterProcessor, ZteF660>("f660")
+            .AddSingleton(sp => sp.GetRequiredKeyedService<IRouterProcessor>(deviceKey))
+            .AddSingleton<IBotService, BotService>()
+            .BuildServiceProvider();
 
         private static ArgumentsCollection ParseArguments(string[] args)
         {
@@ -103,29 +120,61 @@ namespace WirelessRouterRebooter
         {
             IBotService botService = serviceProvider.GetService<IBotService>();
 
+            botService.Run(accessInfo);
+        }
+
+        private static void HandleFailure(Exception exception)
+        {
+            if (exception is AggregateException aggregateException)
+            {
+                foreach (Exception innerException in aggregateException.InnerExceptions)
+                {
+                    LogFatal(innerException);
+                }
+            }
+            else
+            {
+                LogFatal(exception);
+            }
+
+            TryRunCrashAction(SaveCrashScreenshot);
+            TryRunCrashAction(SaveCrashPage);
+        }
+
+        private static void LogFatal(Exception exception)
+        {
+            if (logger is null)
+            {
+                Console.Error.WriteLine(exception);
+
+                return;
+            }
+
+            logger.Fatal(Operation.Unknown, OperationStatus.Failure, exception);
+        }
+
+        private static void TryRunCrashAction(Action action)
+        {
             try
             {
-                botService.Run(accessInfo);
-            }
-            catch (AggregateException ex)
-            {
-                foreach (Exception innerException in ex.InnerExceptions)
-                {
-                    logger.Fatal(Operation.Unknown, OperationStatus.Failure, innerException);
-                }
-
-                SaveCrashScreenshot();
-                SaveCrashPage();
+                action();
             }
             catch (Exception ex)
             {
-                logger.Fatal(Operation.Unknown, OperationStatus.Failure, ex);
-
-                SaveCrashScreenshot();
-                SaveCrashPage();
+                Console.Error.WriteLine(ex);
             }
+        }
 
-            webDriver.Quit();
+        private static void QuitWebDriver()
+        {
+            try
+            {
+                webDriver?.Quit();
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine(ex);
+            }
         }
 
         private static IConfiguration LoadConfiguration() => new ConfigurationBuilder()

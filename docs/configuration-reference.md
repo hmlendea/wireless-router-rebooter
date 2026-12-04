@@ -93,9 +93,9 @@ public bool IsCrashPageEnabled => !string.IsNullOrWhiteSpace(CrashPageFileName);
 
 ### Notes
 - `crashScreenshotFileName` and `crashPageFileName` are relative to log file directory (`Path.GetDirectoryName(logFilePath)`)
-- `isDebugMode` passed directly to `WebDriverInitialiser.InitialiseAvailableWebDriver()`
+- `isDebugMode` passed to `WebDriverInitialiser.InitialiseAvailableWebDriver()`, together with the 300-second driver timeout
 - When `isDebugMode=true`, browser window visible — useful for selector debugging
-- Crash screenshot and page source dump captured on any unhandled exception in `Program.Run()`
+- Crash screenshot and page source dump captured on any failure in `Program.Main`, including WebDriver initialisation failures
 
 ---
 
