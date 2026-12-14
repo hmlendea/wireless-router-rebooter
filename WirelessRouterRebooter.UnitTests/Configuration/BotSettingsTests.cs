@@ -33,5 +33,45 @@ namespace WirelessRouterRebooter.UnitTests.Configuration
             var settings = new BotSettings { PageLoadTimeout = int.MaxValue };
             Assert.That(settings.PageLoadTimeout, Is.EqualTo(int.MaxValue));
         }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(30)]
+        [TestCase(90)]
+        [TestCase(-1)]
+        [TestCase(int.MaxValue)]
+        [TestCase(int.MinValue)]
+        public void GivenTimeout_WhenAssigned_ThenPageLoadTimeoutRetainsTheValue(int timeout)
+        {
+            BotSettings settings = new() { PageLoadTimeout = timeout };
+
+            Assert.That(settings.PageLoadTimeout, Is.EqualTo(timeout));
+        }
+
+        [Test]
+        public void GivenSettings_WhenTimeoutIsMutated_ThenEachAssignmentIsRetained()
+        {
+            BotSettings settings = new();
+
+            settings.PageLoadTimeout = 90;
+            Assert.That(settings.PageLoadTimeout, Is.EqualTo(90));
+
+            settings.PageLoadTimeout = 0;
+            Assert.That(settings.PageLoadTimeout, Is.EqualTo(0));
+
+            settings.PageLoadTimeout = -5;
+            Assert.That(settings.PageLoadTimeout, Is.EqualTo(-5));
+        }
+
+        [Test]
+        public void GivenTwoInstances_WhenCompared_ThenReferenceSemanticsApply()
+        {
+            BotSettings first = new() { PageLoadTimeout = 42 };
+            BotSettings second = new() { PageLoadTimeout = 42 };
+
+            Assert.That(first, Is.Not.SameAs(second));
+            Assert.That(first.Equals(second), Is.False);
+            Assert.That(first.Equals(first), Is.True);
+        }
     }
 }

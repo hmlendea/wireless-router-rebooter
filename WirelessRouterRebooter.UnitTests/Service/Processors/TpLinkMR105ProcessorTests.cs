@@ -156,5 +156,132 @@ namespace WirelessRouterRebooter.UnitTests.Service.Processors
             _processor.Reboot();
             _webProcessorMock.Verify(w => w.Click(It.IsAny<string>()), Times.Once);
         }
+
+        [Test]
+        public void GivenProcessor_WhenLoggingInWithoutConfirmDialog_ThenCallsRunInOrderWithoutExtras()
+        {
+            _webProcessorMock.Setup(w => w.IsElementVisible(It.IsAny<string>())).Returns(false);
+            MockSequence sequence = new();
+            _webProcessorMock.InSequence(sequence).Setup(w => w.GoToUrl(It.IsAny<string>()));
+            _webProcessorMock.InSequence(sequence).Setup(w => w.SetText(Select.ById("pc-login-password"), "password"));
+            _webProcessorMock.InSequence(sequence).Setup(w => w.Click(Select.ById("pc-login-btn")));
+            _webProcessorMock.InSequence(sequence).Setup(w => w.WaitForAnyElementToBeVisible(It.IsAny<string>(), It.IsAny<string>()));
+
+            _processor.LogIn(_accessInfo);
+
+            _webProcessorMock.Verify(w => w.SetText(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+            _webProcessorMock.Verify(w => w.Click(It.IsAny<string>()), Times.Once);
+            _webProcessorMock.Verify(w => w.WaitForAllElementsToBeVisible(It.IsAny<string>()), Times.Never);
+        }
+
+        [Test]
+        public void GivenProcessor_WhenLoggingInWithConfirmDialog_ThenTheDialogIsClickedBeforeThePanelWait()
+        {
+            _webProcessorMock.Setup(w => w.IsElementVisible(It.IsAny<string>())).Returns(true);
+            MockSequence sequence = new();
+            _webProcessorMock.InSequence(sequence).Setup(w => w.Click(It.IsAny<string>()));
+            _webProcessorMock.InSequence(sequence).Setup(w => w.WaitForAllElementsToBeVisible(It.IsAny<string>()));
+
+            _processor.LogIn(_accessInfo);
+
+            _webProcessorMock.Verify(w => w.Click(It.IsAny<string>()), Times.Exactly(2));
+            _webProcessorMock.Verify(w => w.WaitForAllElementsToBeVisible(It.IsAny<string>()), Times.Once);
+        }
+
+        [Test]
+        public void GivenVisibilityProbe_WhenLoggingIn_ThenTheConfirmDialogIsProbedExactlyOnce()
+        {
+            _processor.LogIn(_accessInfo);
+
+            _webProcessorMock.Verify(w => w.IsElementVisible(It.IsAny<string>()), Times.Once);
+        }
+
+        [Test]
+        public void GivenVisibilityProbe_WhenRebooting_ThenTheConfirmDialogIsProbedExactlyOnce()
+        {
+            _processor.Reboot();
+
+            _webProcessorMock.Verify(w => w.IsElementVisible(It.IsAny<string>()), Times.Once);
+        }
+
+        [Test]
+        public void GivenProcessor_WhenRebootingWithConfirmDialog_ThenWaitsBracketTheInteraction()
+        {
+            _webProcessorMock.Setup(w => w.IsElementVisible(Select.ByXPath("(//*[@id='alert-container']//button[not(@disabled)])[last()]"))).Returns(true);
+            MockSequence sequence = new();
+            _webProcessorMock.InSequence(sequence).Setup(w => w.Click(Select.ByXPath("//*[@id='topReboot']/span[@class='icon']")));
+            _webProcessorMock.InSequence(sequence).Setup(w => w.Wait(TimeSpan.FromSeconds(5)));
+            _webProcessorMock.InSequence(sequence).Setup(w => w.Click(It.IsAny<string>()));
+            _webProcessorMock.InSequence(sequence).Setup(w => w.Wait(TimeSpan.FromSeconds(5)));
+
+            _processor.Reboot();
+
+            _webProcessorMock.Verify(w => w.AcceptAlert(), Times.Never);
+        }
+
+        [Test]
+        public void GivenProcessor_WhenRebootingWithoutConfirmDialog_ThenWaitsBracketTheInteraction()
+        {
+            _webProcessorMock.Setup(w => w.IsElementVisible(It.IsAny<string>())).Returns(false);
+            MockSequence sequence = new();
+            _webProcessorMock.InSequence(sequence).Setup(w => w.Click(Select.ByXPath("//*[@id='topReboot']/span[@class='icon']")));
+            _webProcessorMock.InSequence(sequence).Setup(w => w.Wait(TimeSpan.FromSeconds(5)));
+            _webProcessorMock.InSequence(sequence).Setup(w => w.IsElementVisible(It.IsAny<string>()));
+            _webProcessorMock.InSequence(sequence).Setup(w => w.AcceptAlert());
+            _webProcessorMock.InSequence(sequence).Setup(w => w.Wait(TimeSpan.FromSeconds(5)));
+
+            _processor.Reboot();
+
+            _webProcessorMock.Verify(w => w.Click(It.IsAny<string>()), Times.Once);
+        }
+
+        [Test]
+        public void GivenRebootIconClickFails_WhenRebooting_ThenExceptionPropagatesAndNoConfirmationHappens()
+        {
+            InvalidOperationException exception = new("Click failed");
+            _webProcessorMock.Setup(w => w.Click(Select.ByXPath("//*[@id='topReboot']/span[@class='icon']"))).Throws(exception);
+
+            InvalidOperationException thrown = Assert.Throws<InvalidOperationException>(() => _processor.Reboot());
+
+            Assert.That(thrown, Is.SameAs(exception));
+            _webProcessorMock.Verify(w => w.AcceptAlert(), Times.Never);
+            _webProcessorMock.Verify(w => w.IsElementVisible(It.IsAny<string>()), Times.Never);
+        }
+
+        [Test]
+        public void GivenAcceptAlertFails_WhenRebooting_ThenExceptionPropagates()
+        {
+            _webProcessorMock.Setup(w => w.IsElementVisible(It.IsAny<string>())).Returns(false);
+            InvalidOperationException exception = new("No alert");
+            _webProcessorMock.Setup(w => w.AcceptAlert()).Throws(exception);
+
+            InvalidOperationException thrown = Assert.Throws<InvalidOperationException>(() => _processor.Reboot());
+
+            Assert.That(thrown, Is.SameAs(exception));
+        }
+
+        [Test]
+        public void GivenGoToUrlFails_WhenLoggingIn_ThenNoPasswordIsEntered()
+        {
+            InvalidOperationException exception = new("Navigation failed");
+            _webProcessorMock.Setup(w => w.GoToUrl(It.IsAny<string>())).Throws(exception);
+
+            InvalidOperationException thrown = Assert.Throws<InvalidOperationException>(() => _processor.LogIn(_accessInfo));
+
+            Assert.That(thrown, Is.SameAs(exception));
+            _webProcessorMock.Verify(w => w.SetText(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [TestCase("")]
+        [TestCase("  ")]
+        [TestCase("solaire_of_astora!")]
+        public void GivenPassword_WhenLoggingIn_ThenItIsPassedThroughVerbatim(string password)
+        {
+            RouterAccessInfo credentials = new() { Password = password };
+
+            _processor.LogIn(credentials);
+
+            _webProcessorMock.Verify(w => w.SetText(Select.ById("pc-login-password"), password), Times.Once);
+        }
     }
 }

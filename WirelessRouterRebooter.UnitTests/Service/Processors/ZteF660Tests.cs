@@ -142,5 +142,72 @@ namespace WirelessRouterRebooter.UnitTests.Service.Processors
             processor.Reboot();
             webProcessorMock.Verify(w => w.Click(It.IsAny<string>()), Times.Once);
         }
+
+        [Test]
+        public void GivenProcessor_WhenLoggingIn_ThenCallsRunInOrderWithoutExtras()
+        {
+            MockSequence sequence = new();
+            webProcessorMock.InSequence(sequence).Setup(w => w.GoToUrl(It.IsAny<string>()));
+            webProcessorMock.InSequence(sequence).Setup(w => w.SetText(Select.ById("Frm_Username"), "admin"));
+            webProcessorMock.InSequence(sequence).Setup(w => w.SetText(Select.ById("Frm_Password"), "password"));
+            webProcessorMock.InSequence(sequence).Setup(w => w.Click(Select.ById("LoginId")));
+            webProcessorMock.InSequence(sequence).Setup(w => w.WaitForElementToDisappear(Select.ById("LoginId")));
+
+            processor.LogIn(accessInfo);
+
+            webProcessorMock.Verify(w => w.SetText(It.IsAny<string>(), It.IsAny<string>()), Times.Exactly(2));
+        }
+
+        [Test]
+        public void GivenProcessor_WhenRebooting_ThenCallsRunInOrderWithoutExtras()
+        {
+            MockSequence sequence = new();
+            webProcessorMock.InSequence(sequence).Setup(w => w.GoToUrl(It.IsAny<string>()));
+            webProcessorMock.InSequence(sequence).Setup(w => w.Click(Select.ById("Submit1")));
+            webProcessorMock.InSequence(sequence).Setup(w => w.AcceptAlert());
+            webProcessorMock.InSequence(sequence).Setup(w => w.Wait(TimeSpan.FromSeconds(3)));
+
+            processor.Reboot();
+
+            webProcessorMock.Verify(w => w.GoToUrl(It.IsAny<string>()), Times.Once);
+        }
+
+        [Test]
+        public void GivenAcceptAlertFails_WhenRebooting_ThenExceptionPropagatesAndFinalWaitIsSkipped()
+        {
+            InvalidOperationException exception = new("Alert failed");
+            webProcessorMock.Setup(w => w.AcceptAlert()).Throws(exception);
+
+            InvalidOperationException thrown = Assert.Throws<InvalidOperationException>(() => processor.Reboot());
+
+            Assert.That(thrown, Is.SameAs(exception));
+            webProcessorMock.Verify(w => w.Wait(It.IsAny<TimeSpan>()), Times.Never);
+        }
+
+        [Test]
+        public void GivenGoToUrlFails_WhenLoggingIn_ThenNoCredentialsAreEntered()
+        {
+            InvalidOperationException exception = new("Navigation failed");
+            webProcessorMock.Setup(w => w.GoToUrl(It.IsAny<string>())).Throws(exception);
+
+            InvalidOperationException thrown = Assert.Throws<InvalidOperationException>(() => processor.LogIn(accessInfo));
+
+            Assert.That(thrown, Is.SameAs(exception));
+            webProcessorMock.Verify(w => w.SetText(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [TestCase("", "")]
+        [TestCase("user", "")]
+        [TestCase("", "pass")]
+        [TestCase("  ", "  ")]
+        public void GivenCredentials_WhenLoggingIn_ThenTheyArePassedThroughVerbatim(string username, string password)
+        {
+            RouterAccessInfo credentials = new() { Username = username, Password = password };
+
+            processor.LogIn(credentials);
+
+            webProcessorMock.Verify(w => w.SetText(Select.ById("Frm_Username"), username), Times.Once);
+            webProcessorMock.Verify(w => w.SetText(Select.ById("Frm_Password"), password), Times.Once);
+        }
     }
 }
