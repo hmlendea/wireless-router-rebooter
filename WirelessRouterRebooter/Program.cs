@@ -183,7 +183,8 @@ namespace WirelessRouterRebooter
 
         private static void SaveCrashScreenshot()
         {
-            if (!debugSettings.IsCrashScreenshotEnabled)
+            if (webDriver is null ||
+                !debugSettings.IsCrashScreenshotEnabled)
             {
                 return;
             }
@@ -197,7 +198,8 @@ namespace WirelessRouterRebooter
 
         private static void SaveCrashPage()
         {
-            if (!debugSettings.IsCrashPageEnabled)
+            if (webDriver is null ||
+                !debugSettings.IsCrashPageEnabled)
             {
                 return;
             }

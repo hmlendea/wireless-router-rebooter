@@ -96,6 +96,7 @@ public bool IsCrashPageEnabled => !string.IsNullOrWhiteSpace(CrashPageFileName);
 - `isDebugMode` passed to `WebDriverInitialiser.InitialiseAvailableWebDriver()`, together with the 300-second driver timeout
 - When `isDebugMode=true`, browser window visible — useful for selector debugging
 - Crash screenshot and page source dump captured on any failure in `Program.Main`, including WebDriver initialisation failures
+- Crash artifacts are skipped when WebDriver initialisation failed, because there is no driver session to capture
 
 ---
 
