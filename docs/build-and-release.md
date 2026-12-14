@@ -61,7 +61,15 @@ dotnet test --logger "trx;LogFileName=test_results.trx"
 dotnet test --filter "FullyQualifiedName~UnitTests"
 ```
 
-**Note:** No test projects currently exist in the repository.
+### Test Projects
+
+The solution contains three NUnit test projects:
+
+| Project | Scope | Framework |
+| --- | --- | --- |
+| `WirelessRouterRebooter.UnitTests` | Unit and package-contract tests | NUnit + Moq |
+| `WirelessRouterRebooter.IntegrationTests` | Configuration and router-workflow integration | NUnit + Moq |
+| `WirelessRouterRebooter.ArchitectureTests` | Coding, layout, dependency, and test-source conventions | ArchUnitNET + Roslyn |
 
 ## Release Process
 
@@ -263,19 +271,14 @@ dotnet publish -c Release -r linux-x64 --self-contained false
 
 ## Adding Tests
 
-1. Create test project:
-   ```bash
-   dotnet new xunit -n WirelessRouterRebooter.Tests
-   dotnet add WirelessRouterRebooter.Tests reference WirelessRouterRebooter.csproj
-   ```
+1. Add a fixture to the narrowest existing project:
+   - `WirelessRouterRebooter.UnitTests` for a single production subject with mocked dependencies
+   - `WirelessRouterRebooter.IntegrationTests` for cross-component workflows
+   - `WirelessRouterRebooter.ArchitectureTests` for repository-wide conventions
 
-2. Add test dependencies:
-   ```bash
-   dotnet add WirelessRouterRebooter.Tests package Moq
-   dotnet add WirelessRouterRebooter.Tests package Microsoft.NET.Test.Sdk
-   ```
+2. Name the fixture after its subject and suffix it with `Tests` (for example `RouterAccessInfoTests`). Test methods use the `Given[x]_When[y]_Then[z]` form, and the NUnit constraint model (`Assert.That`) is mandatory.
 
-3. Run tests:
+3. Run the tests:
    ```bash
    dotnet test
    ```
