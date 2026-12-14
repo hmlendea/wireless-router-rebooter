@@ -20,11 +20,27 @@ namespace WirelessRouterRebooter.ArchitectureTests
                 ArchitectureResources.GetResourcePaths(ArchitectureResources.UnitTestSourcePrefix),
                 "No unit-test sources were embedded.");
 
+        internal static IReadOnlyList<string> IntegrationTestSources
+            => RequireNonEmpty(
+                ArchitectureResources.GetResourcePaths(ArchitectureResources.IntegrationTestSourcePrefix),
+                "No integration-test sources were embedded.");
+
+        internal static IReadOnlyList<string> ArchitectureTestSources
+            => RequireNonEmpty(
+                ArchitectureResources.GetResourcePaths(ArchitectureResources.ArchitectureTestSourcePrefix),
+                "No architecture-test sources were embedded.");
+
         internal static string ReadProduction(string source)
             => ArchitectureResources.ReadResource(ArchitectureResources.ProductionSourcePrefix, source);
 
         internal static string ReadUnitTest(string source)
             => ArchitectureResources.ReadResource(ArchitectureResources.UnitTestSourcePrefix, source);
+
+        internal static string ReadIntegrationTest(string source)
+            => ArchitectureResources.ReadResource(ArchitectureResources.IntegrationTestSourcePrefix, source);
+
+        internal static string ReadArchitectureTest(string source)
+            => ArchitectureResources.ReadResource(ArchitectureResources.ArchitectureTestSourcePrefix, source);
 
         internal static string ReadProjectFile(string relativePath)
             => ArchitectureResources.ReadResource(ArchitectureResources.ProjectFilePrefix, relativePath);
@@ -34,6 +50,12 @@ namespace WirelessRouterRebooter.ArchitectureTests
 
         internal static SyntaxTree ParseUnitTest(string source)
             => CSharpSyntaxTree.ParseText(ReadUnitTest(source), path: source);
+
+        internal static SyntaxTree ParseIntegrationTest(string source)
+            => CSharpSyntaxTree.ParseText(ReadIntegrationTest(source), path: source);
+
+        internal static SyntaxTree ParseArchitectureTest(string source)
+            => CSharpSyntaxTree.ParseText(ReadArchitectureTest(source), path: source);
 
         internal static string GetStem(string source)
         {
