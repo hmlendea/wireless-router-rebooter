@@ -30,11 +30,23 @@
     <EmbeddedResource Include="../WirelessRouterRebooter.UnitTests/**/*.cs" Exclude="../WirelessRouterRebooter.UnitTests/bin/**/*.cs;../WirelessRouterRebooter.UnitTests/obj/**/*.cs">
       <LogicalName>UnitTestSources/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="../WirelessRouterRebooter.IntegrationTests/**/*.cs" Exclude="../WirelessRouterRebooter.IntegrationTests/bin/**/*.cs;../WirelessRouterRebooter.IntegrationTests/obj/**/*.cs">
+      <LogicalName>IntegrationTestSources/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="../WirelessRouterRebooter.slnx">
       <LogicalName>ProjectFiles/WirelessRouterRebooter.slnx</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="../WirelessRouterRebooter/appsettings.json">
+      <LogicalName>ProjectFiles/WirelessRouterRebooter/appsettings.json</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="../WirelessRouterRebooter/WirelessRouterRebooter.csproj">
       <LogicalName>ProjectFiles/WirelessRouterRebooter/WirelessRouterRebooter.csproj</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="../WirelessRouterRebooter.ArchitectureTests/WirelessRouterRebooter.ArchitectureTests.csproj">
+      <LogicalName>ProjectFiles/WirelessRouterRebooter.ArchitectureTests/WirelessRouterRebooter.ArchitectureTests.csproj</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="../WirelessRouterRebooter.IntegrationTests/WirelessRouterRebooter.IntegrationTests.csproj">
+      <LogicalName>ProjectFiles/WirelessRouterRebooter.IntegrationTests/WirelessRouterRebooter.IntegrationTests.csproj</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="../WirelessRouterRebooter.UnitTests/WirelessRouterRebooter.UnitTests.csproj">
       <LogicalName>ProjectFiles/WirelessRouterRebooter.UnitTests/WirelessRouterRebooter.UnitTests.csproj</LogicalName>

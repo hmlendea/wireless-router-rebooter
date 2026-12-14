@@ -190,3 +190,12 @@ All log entries include structured context via `MyLogInfoKey`:
 - Crash screenshot saved when `DebugSettings.IsCrashScreenshotEnabled`
 - Crash page source dump saved when `DebugSettings.IsCrashPageEnabled`
 - WebDriver always quit in `finally`
+
+## Architecture Tests
+
+The `WirelessRouterRebooter.ArchitectureTests` project enforces the repository's
+coding, layout, declaration, type-shape, logging, project-structure,
+dependency, and test-source conventions. Rules are evaluated with ArchUnitNET
+for compiled dependencies and Roslyn syntax analysis for source conventions;
+sources and project files are embedded as resources so the tests stay
+cross-platform and machine-agnostic.
