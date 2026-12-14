@@ -116,6 +116,7 @@ When exception occurs in `Program.Run`:
 2. `SaveCrashScreenshot()` called if `DebugSettings.IsCrashScreenshotEnabled`
 3. `SaveCrashPage()` called if `DebugSettings.IsCrashPageEnabled`
 4. Both artifacts saved to same directory as log file with `CrashScreenshotFileName` / `CrashPageFileName`
+5. Both are skipped when the WebDriver was never initialised, so a driver startup failure is not masked by a crash-artifact error
 
 ## Extending Logging
 

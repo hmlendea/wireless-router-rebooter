@@ -48,8 +48,8 @@ Main(args)
 | `LogFatal(Exception)` | Logs through `ILogger`, or writes to `Console.Error` when the logger is unavailable |
 | `TryRunCrashAction(Action)` | Runs a crash artifact action without masking the original failure |
 | `QuitWebDriver()` | Quits the WebDriver, suppressing shutdown exceptions |
-| `SaveCrashScreenshot()` | If `DebugSettings.IsCrashScreenshotEnabled`, saves WebDriver screenshot to log directory |
-| `SaveCrashPage()` | If `DebugSettings.IsCrashPageEnabled`, saves WebDriver page source to log directory |
+| `SaveCrashScreenshot()` | If the WebDriver exists and `DebugSettings.IsCrashScreenshotEnabled`, saves WebDriver screenshot to log directory |
+| `SaveCrashPage()` | If the WebDriver exists and `DebugSettings.IsCrashPageEnabled`, saves WebDriver page source to log directory |
 
 `DriverTimeoutSeconds` (300) is passed to `InitialiseAvailableWebDriver` as the command and page-load timeout. Headless browsers on constrained hardware can take tens of seconds to present a WebDriver session, so the timeout must not be tight.
 
@@ -92,8 +92,9 @@ new ServiceCollection()
 - All other exceptions logged as `Fatal` with `OperationStatus.Failure`
 - WebDriver initialisation failures are caught as well, so a driver that cannot start no longer leaves browser processes behind
 - `Environment.ExitCode` is set to `1` on failure, so the process reports a non-zero exit code
-- Crash screenshot saved when `DebugSettings.IsCrashScreenshotEnabled`
-- Crash page source dump saved when `DebugSettings.IsCrashPageEnabled`
+- Crash screenshot saved when `DebugSettings.IsCrashScreenshotEnabled` and the WebDriver exists
+- Crash page source dump saved when `DebugSettings.IsCrashPageEnabled` and the WebDriver exists
+- Crash artifacts are skipped, not attempted, when WebDriver initialisation failed, so the original failure is reported without a secondary null-dereference error
 - Crash artifacts are best-effort; their own exceptions are written to `Console.Error` and do not hide the original failure
 - `QuitWebDriver()` is always called in the `finally` block, including when initialisation fails
 
