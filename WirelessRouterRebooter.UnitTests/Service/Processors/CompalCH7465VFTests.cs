@@ -1,3 +1,5 @@
+using System;
+
 using Moq;
 
 using NuciWeb;
@@ -160,6 +162,79 @@ namespace WirelessRouterRebooter.UnitTests.Service.Processors
         {
             processor.Reboot();
             webProcessorMock.Verify(w => w.Click(It.IsAny<string>()), Times.Exactly(7));
+        }
+
+        [Test]
+        public void GivenProcessor_WhenLoggingIn_ThenCallsRunInOrderWithoutExtras()
+        {
+            MockSequence sequence = new();
+            webProcessorMock.InSequence(sequence).Setup(w => w.GoToUrl(It.IsAny<string>()));
+            webProcessorMock.InSequence(sequence).Setup(w => w.Wait(5000));
+            webProcessorMock.InSequence(sequence).Setup(w => w.SetText(Select.ByName("loginUsername"), "admin"));
+            webProcessorMock.InSequence(sequence).Setup(w => w.SetText(Select.ByName("loginPassword"), "password"));
+            webProcessorMock.InSequence(sequence).Setup(w => w.Click(Select.ById("c_42")));
+
+            processor.LogIn(accessInfo);
+
+            webProcessorMock.Verify(w => w.GoToUrl(It.IsAny<string>()), Times.Once);
+            webProcessorMock.Verify(w => w.Wait(It.IsAny<int>()), Times.Once);
+            webProcessorMock.Verify(w => w.SetText(It.IsAny<string>(), It.IsAny<string>()), Times.Exactly(2));
+        }
+
+        [Test]
+        public void GivenProcessor_WhenRebooting_ThenCallsRunInOrderWithoutExtras()
+        {
+            MockSequence sequence = new();
+            webProcessorMock.InSequence(sequence).Setup(w => w.Wait(5000));
+            webProcessorMock.InSequence(sequence).Setup(w => w.Click(Select.ById("c_mu25")));
+            webProcessorMock.InSequence(sequence).Setup(w => w.Wait(250));
+            webProcessorMock.InSequence(sequence).Setup(w => w.Wait(1000));
+            webProcessorMock.InSequence(sequence).Setup(w => w.Click(Select.ById("c_mu27")));
+            webProcessorMock.InSequence(sequence).Setup(w => w.Click(Select.ById("c_rr14")));
+
+            processor.Reboot();
+
+            webProcessorMock.Verify(w => w.Click(It.IsAny<string>()), Times.Exactly(7));
+            webProcessorMock.Verify(w => w.Wait(It.IsAny<int>()), Times.Exactly(8));
+        }
+
+        [Test]
+        public void GivenGoToUrlFails_WhenLoggingIn_ThenExceptionPropagatesAndNoFurtherCallsHappen()
+        {
+            InvalidOperationException exception = new("Navigation failed");
+            webProcessorMock.Setup(w => w.GoToUrl(It.IsAny<string>())).Throws(exception);
+
+            InvalidOperationException thrown = Assert.Throws<InvalidOperationException>(() => processor.LogIn(accessInfo));
+
+            Assert.That(thrown, Is.SameAs(exception));
+            webProcessorMock.Verify(w => w.SetText(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            webProcessorMock.Verify(w => w.Click(It.IsAny<string>()), Times.Never);
+        }
+
+        [Test]
+        public void GivenClickFails_WhenRebooting_ThenExceptionPropagatesAndRebootButtonIsNotClicked()
+        {
+            InvalidOperationException exception = new("Click failed");
+            webProcessorMock.Setup(w => w.Click(Select.ById("c_mu25"))).Throws(exception);
+
+            InvalidOperationException thrown = Assert.Throws<InvalidOperationException>(() => processor.Reboot());
+
+            Assert.That(thrown, Is.SameAs(exception));
+            webProcessorMock.Verify(w => w.Click(Select.ById("c_rr14")), Times.Never);
+        }
+
+        [TestCase("", "")]
+        [TestCase("user", "")]
+        [TestCase("", "pass")]
+        [TestCase("  ", "  ")]
+        public void GivenCredentials_WhenLoggingIn_ThenTheyArePassedThroughVerbatim(string username, string password)
+        {
+            RouterAccessInfo credentials = new() { Username = username, Password = password };
+
+            processor.LogIn(credentials);
+
+            webProcessorMock.Verify(w => w.SetText(Select.ByName("loginUsername"), username), Times.Once);
+            webProcessorMock.Verify(w => w.SetText(Select.ByName("loginPassword"), password), Times.Once);
         }
     }
 }

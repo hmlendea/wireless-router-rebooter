@@ -122,7 +122,7 @@ public sealed class CompalCH7465VF(
 
 ## Testing Considerations
 
-- No unit tests for web automation (integration only)
+- Processor unit tests mock `IWebProcessor`; the real Selenium transport remains integration-only
 - Selectors are brittle — firmware UI changes break automation
 - Debug mode (`IsDebugMode=true`) allows manual selector verification
 - Consider page object pattern for complex routers
