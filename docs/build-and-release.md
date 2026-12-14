@@ -120,7 +120,7 @@ The shared release script publishes self-contained builds for the subsequent run
 | Workflow | Job | Steps |
 |----------|-----|-------|
 | `.github/workflows/dotnet.yml` | `build` | Checkout → Setup .NET 10.0 → Restore → Build → Test |
-| `.github/workflows/security.yml` | `security-scan` | Checkout → Setup .NET 10.0 → Restore → Check for vulnerable packages → CodeQL init → Build → CodeQL analyse |
+| `.github/workflows/security.yml` | `security-scan` | Checkout → Determine .NET version → Setup .NET → Restore → Check for vulnerable packages → CodeQL init → Build → CodeQL analyse |
 | `.github/workflows/github-release.yml` | `release` | Checkout → Determine .NET version → Setup .NET → Extract version → Normalise remote → Build artefacts → Publish release assets |
 
 ### Workflow Details
