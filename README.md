@@ -151,6 +151,7 @@ Example `appsettings.json`:
 | [ .NET ](https://github.com/hmlendea/wireless-router-rebooter/blob/master/.github/workflows/dotnet.yml) | Continuous integration | Restores, builds, and tests the solution on Linux and Windows on every push to `master` and pull request targeting `master` |
 | [ Security ](https://github.com/hmlendea/wireless-router-rebooter/blob/master/.github/workflows/security.yml) | Security scanning | Runs CodeQL analysis for C# and checks for vulnerable NuGet packages on every push to `master`, pull request targeting `master`, and a weekly schedule |
 | [ GitHub Release ](https://github.com/hmlendea/wireless-router-rebooter/blob/master/.github/workflows/github-release.yml) | Release publication | Builds self-contained release artefacts for every supported runtime and uploads them to the published GitHub Release |
+| [ Dependabot ](https://github.com/hmlendea/wireless-router-rebooter/blob/master/.github/dependabot.yml) | Automated dependency updates | Opens pull requests to keep NuGet package references current on a weekly schedule |
 
 ## 🏗️ Architecture
 
