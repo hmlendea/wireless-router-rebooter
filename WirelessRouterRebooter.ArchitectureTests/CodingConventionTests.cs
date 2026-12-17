@@ -65,15 +65,28 @@ namespace WirelessRouterRebooter.ArchitectureTests
             foreach (string source in EmbeddedSources.ProductionSources)
             {
                 string text = EmbeddedSources.ReadProduction(source);
-                Assert.That(text, Does.Not.Contain("\r"), $"{source}: LF line endings are required.");
-                Assert.That(text, Does.Not.Match(@"\n[ \t]*\n[ \t]*\n"), $"{source}: consecutive blank lines are forbidden.");
-                Assert.That(text, Does.Not.Match(@"[ \t]+\n"), $"{source}: trailing whitespace is forbidden.");
-                Assert.That(text, Does.Not.Match(@"(?m)^\s*\t"), $"{source}: tabs are forbidden.");
-                Assert.That(text.EndsWith('\n'), Is.True, $"{source}: files need a terminating LF.");
-                Assert.That(text.EndsWith("\n\n", StringComparison.Ordinal), Is.False, $"{source}: files need one terminating LF.");
-                Assert.That(text, Does.Not.Match(@"\n[ \t]*\n[ \t]*[}\])]"), $"{source}: blank lines before delimiters are forbidden.");
+                bool containsMixedLineEndings = text.Contains("\r\n", StringComparison.Ordinal) &&
+                    text.Replace("\r\n", string.Empty, StringComparison.Ordinal).Contains('\n');
+                string normalisedText = NormaliseLineEndings(text);
+
+                Assert.That(containsMixedLineEndings, Is.False, $"{source}: mixed line endings are forbidden.");
+                Assert.That(normalisedText, Does.Not.Contain("\r"), $"{source}: bare carriage returns are forbidden.");
+                Assert.That(normalisedText, Does.Not.Match(@"\n[ \t]*\n[ \t]*\n"), $"{source}: consecutive blank lines are forbidden.");
+                Assert.That(normalisedText, Does.Not.Match(@"[ \t]+\n"), $"{source}: trailing whitespace is forbidden.");
+                Assert.That(normalisedText, Does.Not.Match(@"(?m)^\s*\t"), $"{source}: tabs are forbidden.");
+                Assert.That(normalisedText.EndsWith('\n'), Is.True, $"{source}: files need a terminating newline.");
+                Assert.That(normalisedText.EndsWith("\n\n", StringComparison.Ordinal), Is.False, $"{source}: files need one terminating newline.");
+                Assert.That(normalisedText, Does.Not.Match(@"\n[ \t]*\n[ \t]*[}\])]"), $"{source}: blank lines before delimiters are forbidden.");
             }
         }
+
+        [TestCase("line one\nline two\n")]
+        [TestCase("line one\r\nline two\r\n")]
+        public void GivenLineEndingStyle_WhenNormalised_ThenLinesUseLineFeed(string text)
+            => Assert.That(NormaliseLineEndings(text), Is.EqualTo("line one\nline two\n"));
+
+        private static string NormaliseLineEndings(string text)
+            => text.Replace("\r\n", "\n", StringComparison.Ordinal);
 
         [Test]
         public void GivenProductionSources_WhenChecked_ThenAccessAndNamingRulesAreSatisfied()

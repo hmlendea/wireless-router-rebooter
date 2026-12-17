@@ -127,7 +127,7 @@ The shared release script publishes self-contained builds for the subsequent run
 
 | Workflow | Job | Steps |
 |----------|-----|-------|
-| `.github/workflows/dotnet.yml` | `build` | Checkout → Setup .NET 10.0 → Restore → Build → Test |
+| `.github/workflows/dotnet.yml` | `build` | Matrix: Linux (`ubuntu-latest`) and Windows (`windows-latest`) → Checkout → Determine .NET version → Setup .NET → Restore → Build → Test |
 | `.github/workflows/security.yml` | `security-scan` | Checkout → Determine .NET version → Setup .NET → Restore → Check for vulnerable packages → CodeQL init → Build → CodeQL analyse |
 | `.github/workflows/github-release.yml` | `release` | Checkout → Determine .NET version → Setup .NET → Extract version → Normalise remote → Build artefacts → Publish release assets |
 
@@ -143,18 +143,45 @@ on:
 
 jobs:
   build:
-    name: Build
-    runs-on: ubuntu-latest
+    name: Build (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: Linux
+          - os: windows-latest
+            name: Windows
+
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
+
+    - name: Determine the .NET version
+      id: dotnet
+      shell: bash
+      run: |
+        TARGET_FRAMEWORK="$(sed -n 's|.*<TargetFramework>\(.*\)</TargetFramework>.*|\1|p' WirelessRouterRebooter/WirelessRouterRebooter.csproj | head -n 1)"
+
+        if [[ -z "${TARGET_FRAMEWORK}" ]]; then
+          echo 'ERROR: Could not determine the target framework from WirelessRouterRebooter/WirelessRouterRebooter.csproj.' >&2
+          exit 1
+        fi
+
+        DOTNET_VERSION="${TARGET_FRAMEWORK#net}"
+        echo "version=${DOTNET_VERSION}" >> "$GITHUB_OUTPUT"
+
     - name: Setup .NET
-      uses: actions/setup-dotnet@v1
+      uses: actions/setup-dotnet@v5
       with:
-        dotnet-version: 10.0.x
+        dotnet-version: ${{ steps.dotnet.outputs.version }}.x
+
     - name: Restore dependencies
       run: dotnet restore
+
     - name: Build
       run: dotnet build --no-restore
+
     - name: Test
       run: dotnet test --no-build --verbosity normal
 ```
