@@ -230,16 +230,16 @@ No artifacts currently uploaded. Consider adding:
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| `Microsoft.Extensions.Configuration` | 11.0.0 | Config binding |
-| `Microsoft.Extensions.Configuration.Binder` | 11.0.0 | Object binding |
-| `Microsoft.Extensions.Configuration.FileExtensions` | 11.0.0 | File config source |
-| `Microsoft.Extensions.Configuration.Json` | 11.0.0 | JSON config |
-| `Microsoft.Extensions.DependencyInjection` | 11.0.0 | DI container |
+| `Microsoft.Extensions.Configuration` | 11.0.1 | Config binding |
+| `Microsoft.Extensions.Configuration.Binder` | 11.0.1 | Object binding |
+| `Microsoft.Extensions.Configuration.FileExtensions` | 11.0.1 | File config source |
+| `Microsoft.Extensions.Configuration.Json` | 11.0.1 | JSON config |
+| `Microsoft.Extensions.DependencyInjection` | 11.0.1 | DI container |
 | `NuciCLI.Arguments` | 1.0.3 | CLI parsing |
-| `NuciLog` | 1.2.4 | Logging |
-| `NuciLog.Core` | 3.1.2 | Logging core |
-| `NuciWeb` | 4.1.0 | Web automation core |
-| `NuciWeb.Automation` | 1.0.1 | Automation abstraction |
+| `NuciLog` | 1.2.6 | Logging |
+| `NuciLog.Core` | 3.1.3 | Logging core |
+| `NuciWeb` | 4.1.1 | Web automation core |
+| `NuciWeb.Automation` | 1.1.0 | Automation abstraction |
 | `NuciWeb.Automation.Selenium` | 1.0.5 | Selenium implementation |
 
 ### Updating Dependencies
