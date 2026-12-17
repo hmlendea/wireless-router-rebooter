@@ -244,6 +244,10 @@ No artifacts currently uploaded. Consider adding:
 
 ### Updating Dependencies
 
+Dependency updates are automated by [Dependabot](https://github.com/hmlendea/wireless-router-rebooter/blob/master/.github/dependabot.yml), which opens pull requests for NuGet package updates on a weekly schedule.
+
+Manual updates:
+
 ```bash
 dotnet list package --outdated
 dotnet add package <PackageName> --version <Version>
